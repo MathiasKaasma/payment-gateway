@@ -1,18 +1,15 @@
 package com.checkout.payment.gateway.model;
 
-public class ErrorResponse {
-  private final String message;
+import com.checkout.payment.gateway.enums.PaymentStatus;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import java.util.List;
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record ErrorResponse(PaymentStatus status, String message, List<FieldViolation> errors) {
 
   public ErrorResponse(String message) {
-    this.message = message;
+    this(null, message, null);
   }
 
-  public String getMessage() {
-    return message;
-  }
-
-  @Override
-  public String toString() {
-    return "ErrorResponse{" + "message='" + message + '\'' + '}';
-  }
+  public record FieldViolation(String field, String message) {}
 }

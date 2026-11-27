@@ -12,7 +12,6 @@ public class PostPaymentResponse {
   private String currency;
   private int amount;
 
-
   public UUID getId() {
     return id;
   }
@@ -71,14 +70,22 @@ public class PostPaymentResponse {
 
   @Override
   public String toString() {
-    return "GetPaymentResponse{" +
-        "id=" + id +
-        ", status=" + status +
-        ", cardNumberLastFour=" + cardNumberLastFour +
-        ", expiryMonth=" + expiryMonth +
-        ", expiryYear=" + expiryYear +
-        ", currency='" + currency + '\'' +
-        ", amount=" + amount +
-        '}';
+    return "GetPaymentResponse{"
+        + "id="
+        + id
+        + ", status="
+        + status
+        + ", cardNumberLastFour="
+        + cardNumberLastFour
+        + ", expiryMonth="
+        + expiryMonth
+        + ", expiryYear="
+        + expiryYear
+        + ", currency='"
+        + currency
+        + '\''
+        + ", amount="
+        + amount
+        + '}';
   }
 }

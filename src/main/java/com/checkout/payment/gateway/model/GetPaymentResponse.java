@@ -70,14 +70,22 @@ public class GetPaymentResponse {
 
   @Override
   public String toString() {
-    return "GetPaymentResponse{" +
-        "id=" + id +
-        ", status=" + status +
-        ", cardNumberLastFour=" + cardNumberLastFour +
-        ", expiryMonth=" + expiryMonth +
-        ", expiryYear=" + expiryYear +
-        ", currency='" + currency + '\'' +
-        ", amount=" + amount +
-        '}';
+    return "GetPaymentResponse{"
+        + "id="
+        + id
+        + ", status="
+        + status
+        + ", cardNumberLastFour="
+        + cardNumberLastFour
+        + ", expiryMonth="
+        + expiryMonth
+        + ", expiryYear="
+        + expiryYear
+        + ", currency='"
+        + currency
+        + '\''
+        + ", amount="
+        + amount
+        + '}';
   }
 }

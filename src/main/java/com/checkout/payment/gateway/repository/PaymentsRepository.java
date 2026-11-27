@@ -18,5 +18,4 @@ public class PaymentsRepository {
   public Optional<PostPaymentResponse> get(UUID id) {
     return Optional.ofNullable(payments.get(id));
   }
-
 }

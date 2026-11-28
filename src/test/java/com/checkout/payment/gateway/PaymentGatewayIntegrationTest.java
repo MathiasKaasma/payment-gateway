@@ -41,6 +41,7 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -256,6 +257,42 @@ class PaymentGatewayIntegrationTest {
     postPayment(validRequest());
 
     assertThat(output.getAll()).doesNotContain(AUTHORIZED_CARD).doesNotContain("2222abcd43248877");
+  }
+
+  @Test
+  void whenAppIsUpThenLivenessAndReadinessAreUp() throws Exception {
+    mvc.perform(get("/actuator/health/liveness"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("UP"));
+    mvc.perform(get("/actuator/health/readiness"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.status").value("UP"));
+  }
+
+  @Test
+  void whenPaymentProcessedThenCountedByStatus() throws Exception {
+    when(bankClient.authorize(any())).thenReturn(true);
+    double before = paymentsCount("Authorized");
+
+    postPayment(validRequest());
+
+    assertThat(paymentsCount("Authorized")).isEqualTo(before + 1);
+  }
+
+  private double paymentsCount(String status) throws Exception {
+    MockHttpServletResponse response =
+        mvc.perform(get("/actuator/metrics/payments").param("tag", "status:" + status))
+            .andReturn()
+            .getResponse();
+    if (response.getStatus() == 404) {
+      return 0;
+    }
+    return objectMapper
+        .readTree(response.getContentAsString())
+        .get("measurements")
+        .get(0)
+        .get("value")
+        .asDouble();
   }
 
   private Map<String, Object> validRequest() {

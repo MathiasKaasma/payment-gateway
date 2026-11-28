@@ -24,11 +24,13 @@ public class CommonExceptionHandler {
 
   @ExceptionHandler(PaymentNotFoundException.class)
   public ResponseEntity<ErrorResponse> handleException(PaymentNotFoundException ex) {
+    LOG.info("Payment lookup failed: reason=not_found");
     return new ResponseEntity<>(new ErrorResponse(ex.getMessage()), HttpStatus.NOT_FOUND);
   }
 
   @ExceptionHandler(PaymentRejectedException.class)
   public ResponseEntity<ErrorResponse> handleException(PaymentRejectedException ex) {
+    LOG.info("Payment rejected: reason=card_expired");
     return new ResponseEntity<>(
         new ErrorResponse(
             PaymentStatus.REJECTED,
@@ -41,13 +43,13 @@ public class CommonExceptionHandler {
 
   @ExceptionHandler(BankUnavailableException.class)
   public ResponseEntity<ErrorResponse> handleException(BankUnavailableException ex) {
-    LOG.error("Bank unavailable: {}", ex.getMessage());
+    LOG.error("Bank call failed: status=502 cause={}", ex.getMessage());
     return new ResponseEntity<>(new ErrorResponse("Bank unavailable"), HttpStatus.BAD_GATEWAY);
   }
 
   @ExceptionHandler(BankIntegrationException.class)
   public ResponseEntity<ErrorResponse> handleException(BankIntegrationException ex) {
-    LOG.error("Bank integration error: {}", ex.getMessage());
+    LOG.error("Bank call failed: status=500 cause={}", ex.getMessage());
     return new ResponseEntity<>(
         new ErrorResponse("Internal server error"), HttpStatus.INTERNAL_SERVER_ERROR);
   }
@@ -63,6 +65,9 @@ public class CommonExceptionHandler {
                         SNAKE_CASE.translate(e.getField()), e.getDefaultMessage()))
             .sorted(Comparator.comparing(ErrorResponse.FieldViolation::field))
             .toList();
+    LOG.info(
+        "Payment rejected: reason=invalid_fields fields={}",
+        errors.stream().map(ErrorResponse.FieldViolation::field).toList());
     return new ResponseEntity<>(
         new ErrorResponse(PaymentStatus.REJECTED, "Invalid payment request", errors),
         HttpStatus.BAD_REQUEST);
@@ -71,6 +76,7 @@ public class CommonExceptionHandler {
   // @RequestBody failed in controller, e.g. broken JSON or wrong types (10.5, "100")
   @ExceptionHandler(HttpMessageNotReadableException.class)
   public ResponseEntity<ErrorResponse> handleException(HttpMessageNotReadableException ex) {
+    LOG.info("Payment rejected: reason=malformed_body");
     return new ResponseEntity<>(
         new ErrorResponse(PaymentStatus.REJECTED, "Malformed request body", null),
         HttpStatus.BAD_REQUEST);
@@ -79,6 +85,7 @@ public class CommonExceptionHandler {
   // @PathVariable failed in controller, id is not a UUID
   @ExceptionHandler(MethodArgumentTypeMismatchException.class)
   public ResponseEntity<ErrorResponse> handleException(MethodArgumentTypeMismatchException ex) {
+    LOG.info("Payment lookup failed: reason=invalid_id");
     return new ResponseEntity<>(new ErrorResponse("Invalid payment id"), HttpStatus.BAD_REQUEST);
   }
 }
